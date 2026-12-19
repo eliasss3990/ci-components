@@ -10,6 +10,7 @@ cómo importarlas, en el [README de la raíz](../README.md).
 | `android/sdk` | Instala solo los paquetes del SDK pedidos, con caché de solo lectura | `paquetes`, `guardar` |
 | `node/check` | Instala dependencias, corre los comandos pedidos y, si se indica, una auditoría | `working-directory`, `node-version`, `gestor-cache`, `archivo-lock`, `instalar`, `comandos`, `auditar` |
 | `git/solo-desde-rama` | Falla si el PR no viene de una de las ramas indicadas de este mismo repo (no de un fork) | `origenes` |
+| `git/cambios` | Dice si un PR toca archivos que coincidan con unos patrones; ante cualquier duda devuelve `true` | `patrones`; salida `cambio` |
 
 ## Notas
 
@@ -18,6 +19,8 @@ cómo importarlas, en el [README de la raíz](../README.md).
 - **`node/check`**: el checkout lo hace quien la llama. `auditar: ""` omite la auditoría.
   Con `gestor-cache: pnpm` o `yarn` hay que ajustar también `instalar`, `comandos`, `auditar` y `archivo-lock`.
 - **`git/solo-desde-rama`**: se usa en un job de un workflow disparado por `pull_request`. `origenes` es una lista de patrones glob, uno por línea (`next`, `hotfix/*`); un `*` final exige al menos un carácter.
+- **`git/cambios`**: el job que la llama necesita `permissions: pull-requests: read`. `patrones` son regex extendidas, una por línea, con su propio `^`; se comparan también con el nombre anterior de un archivo renombrado.
+  Devuelve `true` si no es un PR, si la API falla, si la lista está vacía o llega truncada (3000 archivos) o si no hay patrones. Uso típico: `if: needs.cambios.outputs.cambio == 'true'` en los jobs pesados.
 
 ## Agregar una acción
 

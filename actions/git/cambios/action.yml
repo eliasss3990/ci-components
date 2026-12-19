@@ -1,0 +1,32 @@
+name: Qué cambió
+description: Dice si un PR toca archivos que coincidan con unos patrones. Ante cualquier duda devuelve true.
+
+# El job que la llama necesita `pull-requests: read`.
+inputs:
+  patrones:
+    description: >-
+      Expresiones regulares extendidas (una por línea) que se comparan con la ruta completa de cada archivo;
+      el ancla `^` la pone quien llama.
+    required: true
+  token:
+    description: Token para leer los archivos del PR.
+    default: ${{ github.token }}
+
+outputs:
+  cambio:
+    description: "true si algún archivo coincide, o si no se pudo saber; false si ninguno coincide."
+    value: ${{ steps.cambios.outputs.cambio }}
+
+runs:
+  using: composite
+  steps:
+    - name: Comprobar archivos del PR
+      id: cambios
+      shell: bash
+      env:
+        RUTA: ${{ github.action_path }}
+        GH_TOKEN: ${{ inputs.token }}
+        PATRONES: ${{ inputs.patrones }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+      run: '"$RUTA/scripts/comprobar.sh"'

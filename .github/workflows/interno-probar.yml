@@ -128,3 +128,31 @@ jobs:
         run: |
           echo "::error::El guard no falló con una rama de origen distinta"
           exit 1
+
+  cambios:
+    name: git/cambios
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Archivos que no existen en ningún PR
+        id: ninguno
+        uses: ./actions/git/cambios
+        with:
+          patrones: ^no-existe-este-directorio/
+      - name: Cualquier archivo
+        id: alguno
+        uses: ./actions/git/cambios
+        with:
+          patrones: .
+      - name: Comprobar las salidas
+        env:
+          NINGUNO: ${{ steps.ninguno.outputs.cambio }}
+          ALGUNO: ${{ steps.alguno.outputs.cambio }}
+        run: |
+          [ "$NINGUNO" = false ] || { echo "::error::Se esperaba false y salió '$NINGUNO'"; exit 1; }
+          [ "$ALGUNO" = true ] || { echo "::error::Se esperaba true y salió '$ALGUNO'"; exit 1; }
