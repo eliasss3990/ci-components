@@ -83,6 +83,24 @@ jobs:
       - name: Comprobar la versión
         run: java -version 2>&1 | grep -q '"21'
 
+  gradle-ejecutar:
+    name: gradle/ejecutar
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Con un gradlew falso
+        run: |
+          mkdir -p "$RUNNER_TEMP/proyecto"
+          printf '#!/usr/bin/env bash\necho "$*" > recibido\n' > "$RUNNER_TEMP/proyecto/gradlew"
+          chmod +x "$RUNNER_TEMP/proyecto/gradlew"
+      - uses: ./actions/gradle/ejecutar
+        with:
+          argumentos: lintDebug --console=plain
+          working-directory: ${{ runner.temp }}/proyecto
+      - name: Comprobar los argumentos
+        run: '[ "$(cat "$RUNNER_TEMP/proyecto/recibido")" = "lintDebug --console=plain" ]'
+
   android-sdk:
     name: android/sdk
     runs-on: ubuntu-latest

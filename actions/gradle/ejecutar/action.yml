@@ -1,0 +1,29 @@
+name: Ejecutar Gradle con reintentos
+description: Corre ./gradlew y lo repite solo si falló al descargar (429, 5xx, cortes de red); no repite errores de compilación ni de pruebas.
+
+inputs:
+  argumentos:
+    description: Argumentos de gradlew, por ejemplo "lintDebug --console=plain".
+    required: true
+  working-directory:
+    description: Carpeta donde está gradlew.
+    default: "."
+  reintentos:
+    description: Intentos máximos (entero >= 1).
+    default: "3"
+  espera:
+    description: Segundos de espera base; el intento n espera espera × n.
+    default: "30"
+
+runs:
+  using: composite
+  steps:
+    - name: Gradle
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        RUTA: ${{ github.action_path }}
+        ARGUMENTOS: ${{ inputs.argumentos }}
+        REINTENTOS_MAXIMOS: ${{ inputs.reintentos }}
+        REINTENTOS_ESPERA: ${{ inputs.espera }}
+      run: '"$RUTA/scripts/gradlew-con-reintentos.sh"'
