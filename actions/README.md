@@ -30,3 +30,4 @@ cómo importarlas, en el [README de la raíz](../README.md).
 1. Carpeta `actions/<área>/<nombre>/` con su `action.yml`; la lógica larga, en `scripts/`.
 2. Una fila en la tabla de arriba.
 3. Su prueba en `.github/workflows/interno-probar.yml`.
+
