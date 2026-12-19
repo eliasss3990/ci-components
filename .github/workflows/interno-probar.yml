@@ -80,6 +80,10 @@ jobs:
         with:
           version: "21"
       - uses: ./actions/gradle/preparar
+      - name: También con guardar activado
+        uses: ./actions/gradle/preparar
+        with:
+          guardar: "true"
       - name: Comprobar la versión
         run: java -version 2>&1 | grep -q '"21'
 

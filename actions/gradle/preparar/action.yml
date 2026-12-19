@@ -1,7 +1,19 @@
 name: Preparar Gradle
 description: Configura Gradle con su caché. Requiere que Java ya esté instalado.
 
+inputs:
+  guardar:
+    description: >-
+      "true" en el flujo que siembra el caché de Gradle desde una rama que no es la por defecto.
+      Si no, se mantiene el comportamiento de setup-gradle: solo lectura salvo en la rama por defecto.
+    default: "false"
+
 runs:
   using: composite
   steps:
-    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+    - if: inputs.guardar != 'true'
+      uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+    - if: inputs.guardar == 'true'
+      uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      with:
+        cache-read-only: false
