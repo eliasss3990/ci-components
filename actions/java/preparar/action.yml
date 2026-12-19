@@ -1,0 +1,18 @@
+name: Preparar Java
+description: Instala una versión de Java.
+
+inputs:
+  version:
+    description: Versión de Java.
+    required: true
+  distribucion:
+    description: Distribución de Java (temurin, zulu, corretto, ...).
+    default: temurin
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: ${{ inputs.distribucion }}
+        java-version: ${{ inputs.version }}

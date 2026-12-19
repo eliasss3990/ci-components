@@ -1,0 +1,117 @@
+name: Probar componentes (interno)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: YAML y shell
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validar YAML y revisar shell
+        run: |
+          shellcheck actions/*/*/scripts/*.sh
+          python3 - <<'PY'
+          import glob, re, subprocess, yaml
+          archivos = glob.glob('actions/*/*/action.yml') + glob.glob('.github/workflows/*.yml')
+          for f in archivos:
+              d = yaml.safe_load(open(f))
+              pasos = [s for j in (d.get('jobs') or {}).values() for s in j.get('steps', [])]
+              pasos += (d.get('runs') or {}).get('steps', [])
+              for s in pasos:
+                  if 'run' in s and s.get('shell', 'bash') == 'bash':
+                      # GitHub resuelve las expresiones antes del shell
+                      codigo = re.sub(r'\$\{\{.*?\}\}', 'x', s['run'])
+                      r = subprocess.run(['shellcheck', '-s', 'bash', '-'], input=codigo, text=True)
+                      if r.returncode:
+                          raise SystemExit(f'shellcheck falló en {f}')
+          PY
+
+  node-check:
+    name: node/check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./actions/node/check
+        with:
+          working-directory: tests/node-minimo
+      - name: Un comando que falla debe hacer fallar la acción
+        id: negativo
+        continue-on-error: true
+        uses: ./actions/node/check
+        with:
+          working-directory: tests/node-minimo
+          comandos: "false"
+          auditar: ""
+      - name: Comprobar el caso negativo
+        if: steps.negativo.outcome != 'failure'
+        run: |
+          echo "::error::node/check no falló con un comando que falla"
+          exit 1
+
+  java-gradle:
+    name: java/preparar y gradle/preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./actions/java/preparar
+        with:
+          version: "21"
+      - uses: ./actions/gradle/preparar
+      - name: Comprobar la versión
+        run: java -version 2>&1 | grep -q '"21'
+
+  android-sdk:
+    name: android/sdk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./actions/android/sdk
+        with:
+          paquetes: "platform-tools"
+      - name: Comprobar el paquete
+        run: sdkmanager --list_installed | grep -q platform-tools
+      - name: Una entrada vacía debe fallar
+        id: vacio
+        continue-on-error: true
+        uses: ./actions/android/sdk
+        with:
+          paquetes: " "
+      - name: Comprobar el caso negativo
+        if: steps.vacio.outcome != 'failure'
+        run: |
+          echo "::error::android/sdk no falló con 'paquetes' vacío"
+          exit 1
+
+  guard:
+    name: git/solo-desde-rama
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Pasa si la rama de origen coincide
+        uses: ./actions/git/solo-desde-rama
+        with:
+          origen: ${{ github.head_ref }}
+      - name: Falla si la rama de origen no coincide
+        id: negativo
+        continue-on-error: true
+        uses: ./actions/git/solo-desde-rama
+        with:
+          origen: otra-rama-que-no-es
+      - name: Comprobar el caso negativo
+        if: steps.negativo.outcome != 'failure'
+        run: |
+          echo "::error::El guard no falló con una rama de origen distinta"
+          exit 1

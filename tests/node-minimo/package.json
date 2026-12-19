@@ -1,0 +1,9 @@
+{
+  "name": "node-minimo",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "check": "node -e \"process.exit(0)\"",
+    "test": "node -e \"process.exit(0)\""
+  }
+}

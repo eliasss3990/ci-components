@@ -1,0 +1,44 @@
+name: Node check
+description: Instala dependencias, corre los comandos pedidos y, si se indica, una auditoría. El checkout lo hace quien la llama.
+
+inputs:
+  working-directory:
+    description: Carpeta del proyecto Node.
+    default: "."
+  node-version:
+    default: "lts/*"
+  gestor-cache:
+    description: "Caché de dependencias de setup-node: npm, yarn, pnpm o vacío para ninguno."
+    default: npm
+  archivo-lock:
+    description: Archivo de bloqueo para la clave del caché, relativo a working-directory.
+    default: package-lock.json
+  instalar:
+    description: Comando de instalación.
+    default: npm ci --ignore-scripts
+  comandos:
+    description: Comandos a correr tras instalar, uno por línea.
+    default: |
+      npm run check
+      npm test
+  auditar:
+    description: Comando de auditoría; vacío para omitirla.
+    default: npm audit --omit=dev --audit-level=high
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: ${{ inputs.gestor-cache }}
+        cache-dependency-path: ${{ inputs.working-directory }}/${{ inputs.archivo-lock }}
+    - name: Instalar, probar y auditar
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        RUTA: ${{ github.action_path }}
+        INSTALAR: ${{ inputs.instalar }}
+        COMANDOS: ${{ inputs.comandos }}
+        AUDITAR: ${{ inputs.auditar }}
+      run: '"$RUTA/scripts/ejecutar.sh"'

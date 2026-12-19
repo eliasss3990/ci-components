@@ -1,0 +1,26 @@
+# Catálogo de acciones
+
+Cada acción vive en `actions/<área>/<nombre>/action.yml`. Las entradas y su valor por defecto están en el `action.yml`;
+cómo importarlas, en el [README de la raíz](../README.md).
+
+| Acción | Para qué | Entradas principales |
+|---|---|---|
+| `java/preparar` | Instala una versión de Java | `version`, `distribucion` |
+| `gradle/preparar` | Configura Gradle con su caché (necesita Java instalado antes) | — |
+| `android/sdk` | Instala solo los paquetes del SDK pedidos, con caché de solo lectura | `paquetes`, `guardar` |
+| `node/check` | Instala dependencias, corre los comandos pedidos y, si se indica, una auditoría | `working-directory`, `node-version`, `gestor-cache`, `archivo-lock`, `instalar`, `comandos`, `auditar` |
+| `git/solo-desde-rama` | Falla si el PR no viene de la rama indicada de este mismo repo (no de un fork) | `origen` |
+
+## Notas
+
+- **`android/sdk`**: no incluye Java ni Gradle. Los cachés son por repositorio y un PR solo lee los de su rama, su base o main;
+  el flujo que los siembra corre en la rama base con `guardar: "true"`.
+- **`node/check`**: el checkout lo hace quien la llama. `auditar: ""` omite la auditoría.
+  Con `gestor-cache: pnpm` o `yarn` hay que ajustar también `instalar`, `comandos`, `auditar` y `archivo-lock`.
+- **`git/solo-desde-rama`**: se usa en un job de un workflow disparado por `pull_request`.
+
+## Agregar una acción
+
+1. Carpeta `actions/<área>/<nombre>/` con su `action.yml`; la lógica larga, en `scripts/`.
+2. Una fila en la tabla de arriba.
+3. Su prueba en `.github/workflows/interno-probar.yml`.

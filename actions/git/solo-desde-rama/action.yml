@@ -1,0 +1,21 @@
+name: Solo desde una rama
+description: Falla si el PR no viene de la rama indicada, dentro de este mismo repositorio (no de un fork).
+
+inputs:
+  origen:
+    description: Única rama que puede abrir PR hacia el destino.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Comprobar
+      shell: bash
+      env:
+        RUTA: ${{ github.action_path }}
+        ORIGEN: ${{ inputs.origen }}
+        HEAD: ${{ github.head_ref }}
+        BASE: ${{ github.base_ref }}
+        HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        REPO: ${{ github.repository }}
+      run: '"$RUTA/scripts/comprobar.sh"'
