@@ -12,6 +12,10 @@ cómo importarlas, en el [README de la raíz](../README.md).
 | `node/check` | Instala dependencias, corre los comandos pedidos y, si se indica, una auditoría | `working-directory`, `node-version`, `gestor-cache`, `archivo-lock`, `instalar`, `comandos`, `auditar` |
 | `git/solo-desde-rama` | Falla si el PR no viene de una de las ramas indicadas de este mismo repo (no de un fork) | `origenes` |
 | `git/cambios` | Dice si un PR toca archivos que coincidan con unos patrones; ante cualquier duda devuelve `true` | `patrones`; salida `cambio` |
+| `docker/publicar` | Construye una imagen y, si se pide, la sube a un registro (por defecto GHCR) | `version`, `imagen`, `contexto`, `archivo`, `argumentos-build`, `registro`, `usuario`, `token`, `plataforma`, `subir`; salidas `referencia`, `repositorio`, `digest` |
+| `despliegue/avisar` | Dispara el workflow de otro repositorio (`workflow_dispatch`) con parámetros | `repositorio`, `workflow`, `rama`, `parametros`, `token` |
+| `shell/revisar` | Corre shellcheck sobre los archivos que coincidan con unos patrones; falla si un patrón no coincide con nada | `archivos`, `working-directory`, `severidad` |
+| `yaml/validar` | Comprueba que los archivos que coincidan con unos patrones sean YAML válido; falla si un patrón no coincide con nada | `archivos`, `working-directory` |
 
 ## Notas
 
@@ -24,6 +28,11 @@ cómo importarlas, en el [README de la raíz](../README.md).
   Devuelve `true` si no es un PR, si la API falla, si la lista está vacía o llega truncada (3000 archivos) o si no hay patrones. Uso típico: `if: needs.cambios.outputs.cambio == 'true'` en los jobs pesados.
 - **`gradle/preparar`**: por defecto el caché de Gradle solo se escribe desde la rama por defecto. Si el trabajo ocurre en otra (por ejemplo `next`), el flujo que lo siembra la llama con `guardar: "true"` y los PR lo leen; los cachés son por repositorio.
 - **`gradle/ejecutar`**: reconoce los mensajes de Gradle en inglés. Se rinde tras `reintentos` intentos y devuelve el código de Gradle.
+
+- **`docker/publicar`**: el checkout lo hace quien la llama. La imagen se pasa a minúsculas. Con `subir: "true"` hace falta `token` y, en GHCR, el permiso `packages: write` en el job. `usuario` debe ser el dueño del token (por defecto, quien lanzó el workflow). El token se envía por stdin, nunca como argumento, y la sesión se cierra al terminar. `argumentos-build` exige `CLAVE=valor`. Con `plataforma` distinta a la del runner (por ejemplo `linux/arm64` en un runner x86), el workflow prepara antes QEMU y buildx; en un runner de esa misma arquitectura no hace falta.
+- **`despliegue/avisar`**: `parametros` son las entradas del workflow destino (`clave=valor`, una por línea) y ese workflow debe declararlas en `workflow_dispatch`. El token debe poder disparar workflows en el repositorio destino.
+
+- **`shell/revisar`** y **`yaml/validar`**: `archivos` son patrones glob, uno por línea. Un patrón sin coincidencias falla, para que un cambio de nombre no deje de revisar algo sin avisar. `shell/revisar` necesita `shellcheck` en el runner (viene en los de GitHub) y respeta el `.shellcheckrc` del repositorio; `yaml/validar` necesita Python con PyYAML.
 
 ## Agregar una acción
 

@@ -17,7 +17,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Validar YAML y revisar shell
         run: |
-          shellcheck actions/*/*/scripts/*.sh tests/*.sh
           python3 - <<'PY'
           import glob, re, subprocess, yaml
           archivos = glob.glob('actions/*/*/action.yml') + glob.glob('.github/workflows/*.yml')
@@ -126,6 +125,123 @@ jobs:
         if: steps.vacio.outcome != 'failure'
         run: |
           echo "::error::android/sdk no falló con 'paquetes' vacío"
+          exit 1
+
+  docker-publicar:
+    name: docker/publicar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      registro:
+        image: registry:2
+        ports: ["5000:5000"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Construir sin subir
+        id: construir
+        uses: ./actions/docker/publicar
+        with:
+          imagen: Prueba/Imagen-Minima
+          version: "0.0.1"
+          contexto: tests/docker-minimo
+          argumentos-build: MARCA=prueba
+          subir: "false"
+      - name: Comprobar la imagen y las salidas
+        env:
+          REFERENCIA: ${{ steps.construir.outputs.referencia }}
+          DIGEST: ${{ steps.construir.outputs.digest }}
+        run: |
+          [ "$REFERENCIA" = ghcr.io/prueba/imagen-minima:0.0.1 ] || { echo "::error::Referencia inesperada: '$REFERENCIA'"; exit 1; }
+          [ -z "$DIGEST" ] || { echo "::error::Sin subir no debe haber digest: '$DIGEST'"; exit 1; }
+          [ "$(docker image inspect --format '{{index .Config.Labels "marca"}}' "$REFERENCIA")" = prueba ]
+      - name: Construir para otra plataforma
+        uses: ./actions/docker/publicar
+        with:
+          imagen: prueba/imagen-minima
+          version: "0.0.4"
+          contexto: tests/docker-minimo
+          plataforma: linux/arm64
+          subir: "false"
+      - name: Comprobar la plataforma
+        run: |
+          [ "$(docker image inspect --format '{{.Architecture}}' ghcr.io/prueba/imagen-minima:0.0.4)" = arm64 ]
+      - name: Subir a un registro
+        id: subir
+        uses: ./actions/docker/publicar
+        with:
+          imagen: prueba/imagen-minima
+          version: "0.0.2"
+          contexto: tests/docker-minimo
+          registro: localhost:5000
+          usuario: prueba
+          token: sin-valor
+      - name: Comprobar la subida y el digest
+        env:
+          DIGEST: ${{ steps.subir.outputs.digest }}
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::Digest inesperado: '$DIGEST'"; exit 1; }
+          curl -fsS localhost:5000/v2/prueba/imagen-minima/tags/list | grep -q '"0.0.2"'
+      - name: Subir sin token debe fallar
+        id: negativo
+        continue-on-error: true
+        uses: ./actions/docker/publicar
+        with:
+          imagen: prueba/imagen-minima
+          version: "0.0.3"
+          contexto: tests/docker-minimo
+          registro: localhost:5000
+      - name: Comprobar el caso negativo
+        if: steps.negativo.outcome != 'failure'
+        run: |
+          echo "::error::docker/publicar no falló al subir sin token"
+          exit 1
+
+  shell-revisar:
+    name: shell/revisar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Revisar los scripts del repositorio
+        uses: ./actions/shell/revisar
+        with:
+          archivos: |
+            actions/*/*/scripts/*.sh
+            tests/*.sh
+      - name: Un script con un error debe fallar
+        id: negativo
+        continue-on-error: true
+        uses: ./actions/shell/revisar
+        with:
+          archivos: tests/shell-malo/malo.sh
+      - name: Comprobar el caso negativo
+        if: steps.negativo.outcome != 'failure'
+        run: |
+          echo "::error::shell/revisar no falló con un script que tiene un error"
+          exit 1
+
+  yaml-validar:
+    name: yaml/validar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validar los YAML del repositorio
+        uses: ./actions/yaml/validar
+        with:
+          archivos: |
+            actions/*/*/action.yml
+            .github/workflows/*.yml
+      - name: Un YAML roto debe fallar
+        id: negativo
+        continue-on-error: true
+        uses: ./actions/yaml/validar
+        with:
+          archivos: tests/yaml-malo/roto.yml
+      - name: Comprobar el caso negativo
+        if: steps.negativo.outcome != 'failure'
+        run: |
+          echo "::error::yaml/validar no falló con un YAML roto"
           exit 1
 
   guard:

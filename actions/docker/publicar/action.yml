@@ -1,0 +1,67 @@
+name: Publicar imagen
+description: Construye una imagen con Docker y, si se pide, la sube a un registro de contenedores. Devuelve la referencia y el digest.
+
+inputs:
+  imagen:
+    description: Nombre de la imagen sin registro ni etiqueta (por ejemplo "propietario/nombre"). Se pasa a minúsculas.
+    default: ${{ github.repository }}
+  version:
+    description: Etiqueta de la imagen.
+    required: true
+  contexto:
+    description: Directorio de contexto del build.
+    default: "."
+  archivo:
+    description: Ruta del Dockerfile. Vacío usa "<contexto>/Dockerfile".
+    default: ""
+  argumentos-build:
+    description: Argumentos del build, uno por línea con la forma CLAVE=valor.
+    default: ""
+  registro:
+    description: Host del registro.
+    default: ghcr.io
+  usuario:
+    description: Usuario para iniciar sesión en el registro.
+    default: ${{ github.actor }}
+  token:
+    description: Credencial con permiso de escritura en el registro. Obligatoria si `subir` es "true".
+    default: ""
+  plataforma:
+    description: >-
+      Plataforma de la imagen (por ejemplo "linux/arm64"). Vacío usa la del runner. Con otra distinta a la del runner,
+      quien llama prepara antes QEMU y buildx.
+    default: ""
+  subir:
+    description: '"true" sube la imagen; cualquier otro valor solo la construye.'
+    default: "true"
+
+outputs:
+  referencia:
+    description: Imagen completa con etiqueta (registro/imagen:version).
+    value: ${{ steps.publicar.outputs.referencia }}
+  repositorio:
+    description: Imagen completa sin etiqueta (registro/imagen), en minúsculas.
+    value: ${{ steps.publicar.outputs.repositorio }}
+  digest:
+    description: Digest de la imagen subida (sha256:...). Vacío si no se subió.
+    value: ${{ steps.publicar.outputs.digest }}
+
+runs:
+  using: composite
+  steps:
+    - name: Publicar
+      id: publicar
+      shell: bash
+      env:
+        RUTA: ${{ github.action_path }}
+        IMAGEN: ${{ inputs.imagen }}
+        VERSION: ${{ inputs.version }}
+        CONTEXTO: ${{ inputs.contexto }}
+        ARCHIVO: ${{ inputs.archivo }}
+        ARGUMENTOS: ${{ inputs.argumentos-build }}
+        REGISTRO: ${{ inputs.registro }}
+        USUARIO: ${{ inputs.usuario }}
+        TOKEN: ${{ inputs.token }}
+        PLATAFORMA: ${{ inputs.plataforma }}
+        SUBIR: ${{ inputs.subir }}
+      run: '"$RUTA/scripts/publicar.sh"'

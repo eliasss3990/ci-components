@@ -1,0 +1,25 @@
+name: Revisar scripts de shell
+description: Corre shellcheck sobre los archivos que coincidan con unos patrones. Falla si un patrón no coincide con nada.
+
+inputs:
+  archivos:
+    description: Patrones glob, uno por línea, relativos a `working-directory` (por ejemplo "bin/*.sh").
+    required: true
+  working-directory:
+    description: Carpeta desde la que se resuelven los patrones.
+    default: "."
+  severidad:
+    description: 'Nivel mínimo que hace fallar: error, warning, info o style.'
+    default: style
+
+runs:
+  using: composite
+  steps:
+    - name: Revisar
+      shell: bash
+      env:
+        RUTA: ${{ github.action_path }}
+        ARCHIVOS: ${{ inputs.archivos }}
+        DIRECTORIO: ${{ inputs.working-directory }}
+        SEVERIDAD: ${{ inputs.severidad }}
+      run: '"$RUTA/scripts/revisar.sh"'

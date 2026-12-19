@@ -1,0 +1,21 @@
+name: Validar YAML
+description: Comprueba que los archivos que coincidan con unos patrones sean YAML válido. Falla si un patrón no coincide con nada.
+
+inputs:
+  archivos:
+    description: Patrones glob, uno por línea, relativos a `working-directory` (por ejemplo "apps/*/compose.yml").
+    required: true
+  working-directory:
+    description: Carpeta desde la que se resuelven los patrones.
+    default: "."
+
+runs:
+  using: composite
+  steps:
+    - name: Validar
+      shell: bash
+      env:
+        RUTA: ${{ github.action_path }}
+        ARCHIVOS: ${{ inputs.archivos }}
+        DIRECTORIO: ${{ inputs.working-directory }}
+      run: '"$RUTA/scripts/validar.sh"'

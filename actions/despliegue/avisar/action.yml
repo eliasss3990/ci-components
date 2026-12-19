@@ -1,0 +1,33 @@
+name: Avisar un despliegue
+description: Dispara un workflow de otro repositorio (workflow_dispatch) pasándole parámetros, por ejemplo qué aplicación y qué versión desplegar.
+
+inputs:
+  repositorio:
+    description: Repositorio destino, con la forma "propietario/nombre".
+    required: true
+  workflow:
+    description: Nombre del archivo del workflow destino (por ejemplo "desplegar.yml").
+    required: true
+  rama:
+    description: Rama o etiqueta del repositorio destino donde se ejecuta el workflow.
+    default: main
+  parametros:
+    description: Entradas del workflow destino, una por línea con la forma clave=valor.
+    default: ""
+  token:
+    description: Token con permiso para disparar workflows en el repositorio destino.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Avisar
+      shell: bash
+      env:
+        RUTA: ${{ github.action_path }}
+        REPOSITORIO: ${{ inputs.repositorio }}
+        WORKFLOW: ${{ inputs.workflow }}
+        RAMA: ${{ inputs.rama }}
+        PARAMETROS: ${{ inputs.parametros }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: '"$RUTA/scripts/avisar.sh"'
