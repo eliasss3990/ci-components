@@ -38,7 +38,9 @@ jobs:
     steps:
       - uses: eliasss3990/ci-components/actions/git/solo-desde-rama@v1
         with:
-          origen: next
+          origenes: |
+            next
+            hotfix/*
 ```
 
 `runs-on`, permisos, disparadores y `timeout-minutes` quedan en el job de quien las usa.
@@ -49,7 +51,7 @@ jobs:
 actions/<área>/<nombre>/action.yml          acción compuesta
 actions/<área>/<nombre>/scripts/            lógica larga (.sh, o .py si hay datos que procesar)
 actions/README.md                           catálogo de acciones
-tests/                                      proyectos mínimos para probar las acciones
+tests/                                      pruebas de los scripts y proyectos mínimos para las acciones
 .github/workflows/interno-probar.yml        CI de este repo
 ```
 

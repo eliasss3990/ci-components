@@ -9,7 +9,7 @@ cómo importarlas, en el [README de la raíz](../README.md).
 | `gradle/preparar` | Configura Gradle con su caché (necesita Java instalado antes) | — |
 | `android/sdk` | Instala solo los paquetes del SDK pedidos, con caché de solo lectura | `paquetes`, `guardar` |
 | `node/check` | Instala dependencias, corre los comandos pedidos y, si se indica, una auditoría | `working-directory`, `node-version`, `gestor-cache`, `archivo-lock`, `instalar`, `comandos`, `auditar` |
-| `git/solo-desde-rama` | Falla si el PR no viene de la rama indicada de este mismo repo (no de un fork) | `origen` |
+| `git/solo-desde-rama` | Falla si el PR no viene de una de las ramas indicadas de este mismo repo (no de un fork) | `origenes` |
 
 ## Notas
 
@@ -17,7 +17,7 @@ cómo importarlas, en el [README de la raíz](../README.md).
   el flujo que los siembra corre en la rama base con `guardar: "true"`.
 - **`node/check`**: el checkout lo hace quien la llama. `auditar: ""` omite la auditoría.
   Con `gestor-cache: pnpm` o `yarn` hay que ajustar también `instalar`, `comandos`, `auditar` y `archivo-lock`.
-- **`git/solo-desde-rama`**: se usa en un job de un workflow disparado por `pull_request`.
+- **`git/solo-desde-rama`**: se usa en un job de un workflow disparado por `pull_request`. `origenes` es una lista de patrones glob, uno por línea (`next`, `hotfix/*`); un `*` final exige al menos un carácter.
 
 ## Agregar una acción
 

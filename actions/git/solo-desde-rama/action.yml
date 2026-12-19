@@ -1,9 +1,11 @@
-name: Solo desde una rama
-description: Falla si el PR no viene de la rama indicada, dentro de este mismo repositorio (no de un fork).
+name: Solo desde ciertas ramas
+description: Falla si el PR no viene de una de las ramas indicadas, dentro de este mismo repositorio (no de un fork).
 
 inputs:
-  origen:
-    description: Única rama que puede abrir PR hacia el destino.
+  origenes:
+    description: >-
+      Patrones glob de las ramas permitidas, uno por línea (por ejemplo "next" y "hotfix/*").
+      Un `*` final exige al menos un carácter.
     required: true
 
 runs:
@@ -13,7 +15,7 @@ runs:
       shell: bash
       env:
         RUTA: ${{ github.action_path }}
-        ORIGEN: ${{ inputs.origen }}
+        ORIGENES: ${{ inputs.origenes }}
         HEAD: ${{ github.head_ref }}
         BASE: ${{ github.base_ref }}
         HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}

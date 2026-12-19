@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Validar YAML y revisar shell
         run: |
-          shellcheck actions/*/*/scripts/*.sh
+          shellcheck actions/*/*/scripts/*.sh tests/*.sh
           python3 - <<'PY'
           import glob, re, subprocess, yaml
           archivos = glob.glob('actions/*/*/action.yml') + glob.glob('.github/workflows/*.yml')
@@ -33,6 +33,19 @@ jobs:
                       if r.returncode:
                           raise SystemExit(f'shellcheck falló en {f}')
           PY
+
+  scripts:
+    name: Pruebas de los scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          for t in tests/*.sh; do
+            echo "::group::$t"
+            "$t"
+            echo "::endgroup::"
+          done
 
   node-check:
     name: node/check
@@ -103,13 +116,13 @@ jobs:
       - name: Pasa si la rama de origen coincide
         uses: ./actions/git/solo-desde-rama
         with:
-          origen: ${{ github.head_ref }}
+          origenes: ${{ github.head_ref }}
       - name: Falla si la rama de origen no coincide
         id: negativo
         continue-on-error: true
         uses: ./actions/git/solo-desde-rama
         with:
-          origen: otra-rama-que-no-es
+          origenes: otra-rama-que-no-es
       - name: Comprobar el caso negativo
         if: steps.negativo.outcome != 'failure'
         run: |
