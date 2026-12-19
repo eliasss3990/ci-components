@@ -4,7 +4,7 @@
 set -uo pipefail
 
 if [ "$#" -eq 0 ]; then
-  read -ra argumentos <<< "${ARGUMENTOS:-}"
+  read -r -d '' -a argumentos <<< "${ARGUMENTOS:-}" || true
   set -- "${argumentos[@]}"
 fi
 

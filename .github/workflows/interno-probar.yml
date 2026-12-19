@@ -130,7 +130,7 @@ jobs:
 
   guard:
     name: git/solo-desde-rama
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -138,7 +138,7 @@ jobs:
       - name: Pasa si la rama de origen coincide
         uses: ./actions/git/solo-desde-rama
         with:
-          origenes: ${{ github.head_ref }}
+          origenes: "*"
       - name: Falla si la rama de origen no coincide
         id: negativo
         continue-on-error: true

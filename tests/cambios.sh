@@ -40,6 +40,9 @@ caso "sin patrones" true $'server/x.ts\n' ""
 caso "patrones solo con líneas en blanco" true $'server/x.ts\n' $'\n  \n'
 caso "3000 líneas puede estar truncada" true "$(seq 1 3000 | sed 's|^|server/|')"$'\n'
 caso "2999 líneas sin coincidencia" false "$(seq 1 2999 | sed 's|^|server/|')"$'\n'
+caso "una regex inválida corre todo" true $'app/Main.kt\n' '^app/('
+caso "CRLF en los patrones se ignora" true $'app/Main.kt\n' $'^app/\r'
+caso "espacios alrededor del patrón se ignoran" true $'app/Main.kt\n' '  ^app/  '
 
 [ "$fallos" -eq 0 ] && echo "cambios: todos los casos pasan"
 exit "$fallos"

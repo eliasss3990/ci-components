@@ -3,6 +3,10 @@
 set -euo pipefail
 set -f
 
+if [ -z "$HEAD_REPO" ] || [ -z "$HEAD" ]; then
+  echo "::error::Esta acción solo funciona en eventos pull_request."
+  exit 1
+fi
 if [ "$HEAD_REPO" != "$REPO" ]; then
   echo "::error::El PR viene del repositorio '$HEAD_REPO'; solo se aceptan ramas de '$REPO'."
   exit 1

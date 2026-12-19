@@ -6,7 +6,7 @@ set -euo pipefail
 : "${ANDROID_HOME:?ANDROID_HOME no está definido; falta preparar el SDK antes}"
 [ -d "$ANDROID_HOME" ] || { echo "::error::No existe $ANDROID_HOME"; exit 1; }
 
-read -ra lista <<< "$PAQUETES"
+read -r -d '' -a lista <<< "$PAQUETES" || true
 [ "${#lista[@]}" -gt 0 ] || { echo "::error::La entrada 'paquetes' está vacía"; exit 1; }
 
 rutas=""
@@ -20,5 +20,5 @@ clave=$(printf '%s\n' "${lista[@]}" | sort | sha256sum | cut -c1-16)
   echo "rutas<<EOF"
   printf '%s' "$rutas"
   echo "EOF"
-  echo "clave=android-sdk-$clave"
+  echo "clave=android-sdk-${RUNNER_OS:-x}-${RUNNER_ARCH:-x}-$clave"
 } >> "$GITHUB_OUTPUT"

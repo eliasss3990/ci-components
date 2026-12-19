@@ -91,4 +91,11 @@ if [ "$(cat recibido)" = "lintDebug --console=plain" ]; then
 else
   echo "FALLA ARGUMENTOS: recibió '$(cat recibido)'"; errores=$((errores + 1))
 fi
+rm -f recibido
+ARGUMENTOS=$'lintDebug\n--console=plain' bash "$script" > /dev/null 2>&1
+if [ "$(cat recibido)" = "lintDebug --console=plain" ]; then
+  echo "ok   ARGUMENTOS en varias líneas"
+else
+  echo "FALLA ARGUMENTOS en varias líneas: recibió '$(cat recibido)'"; errores=$((errores + 1))
+fi
 exit "$errores"

@@ -6,7 +6,7 @@ script="$(dirname "$0")/../actions/git/solo-desde-rama/scripts/comprobar.sh"
 fallos=0
 
 caso() {
-  local nombre="$1" esperado="$2" head="$3" origenes="$4" head_repo="${5:-a/b}"
+  local nombre="$1" esperado="$2" head="$3" origenes="$4" head_repo="${5-a/b}"
   HEAD="$head" BASE=main ORIGENES="$origenes" HEAD_REPO="$head_repo" REPO=a/b "$script" > /dev/null 2>&1
   local codigo=$?
   if [ "$codigo" -ne "$esperado" ]; then
@@ -28,6 +28,8 @@ caso "lista vacía falla" 1 next ""
 caso "líneas en blanco y espacios se ignoran" 0 next $'\n  next  \n'
 caso "un * solo acepta cualquier rama" 0 feat/x '*'
 caso "un * solo no acepta una rama vacía" 1 "" '*'
+caso "fuera de un PR (sin repo de origen) falla" 1 next "$lista" ""
+caso "fuera de un PR (sin rama) falla" 1 "" "$lista"
 
 [ "$fallos" -eq 0 ] && echo "guard: todos los casos pasan"
 exit "$fallos"
